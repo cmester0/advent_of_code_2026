@@ -1,0 +1,186 @@
+var posi num
+var posj num
+
+var r num
+var o num
+var y num
+var g num
+var b num
+var v num
+
+var part1 num
+var part2 num
+
+goto handle_input
+
+label handle_input
+inC
+
+dup
+push r
+eq
+if {
+  push 0
+  set posi
+
+  get r
+  push 1
+  add
+  set r
+} else {}
+
+dup
+push o
+eq
+if {
+  push 1
+  set posi
+
+  get o
+  push 1
+  add
+  set o
+} else {}
+
+dup
+push y
+eq
+if {
+  push 2
+  set posi
+
+  get y
+  push 1
+  add
+  set y
+} else {}
+
+dup
+push g
+eq
+if {
+  push 3
+  set posi
+
+  get g
+  push 1
+  add
+  set g
+} else {}
+
+dup
+push b
+eq
+if {
+  push 4
+  set posi
+
+  get b
+  push 1
+  add
+  set b
+} else {}
+
+dup
+push v
+eq
+if {
+  push 5
+  set posi
+
+  get v
+  push 1
+  add
+  set v
+} else {}
+
+# stop on \n
+push 10
+eq
+if {
+  goto print_result
+} else {}
+
+goto compute
+
+label compute
+
+# step = ((posj - posi) - 1) % 6 + 1
+get posi
+get posj
+sub
+push 1
+sub
+push 6
+mod
+push 1
+add
+
+# part1 += step
+get part1
+add
+set part1
+
+# posj = posi
+get posi
+set posj
+
+goto handle_input
+
+label print_result
+
+get part1
+outN
+push 10
+outC
+
+# Part 2 (assumes all letters used)
+get r
+push 6
+mul
+
+get o
+push 6
+mul
+push 1
+sub
+
+add
+
+get y
+push 6
+mul
+push 1
+sub
+
+add
+
+get g
+push 6
+mul
+push 1
+sub
+
+add
+
+get b
+push 6
+mul
+push 1
+sub
+
+add
+
+get v
+push 6
+mul
+push 1
+sub
+
+add
+
+outN
+push 10
+outC
+
+goto term
