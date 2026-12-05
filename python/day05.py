@@ -19,24 +19,34 @@ for b in inp:
     else:
         buttons.append((lambda val: lambda x: int(str(x)+val))(val))
 
-numbers = {0: "(no buttons pushed)"}
-for i0, b0 in enumerate(buttons):
-    val = b0(0)
-    if not val in numbers:
-        numbers[val] = inp[i0]
+numbers = {0: ""}
+visited = set()
+def step():
+    to_visit = []
+    for i in numbers:
+        if i in visited:
+            continue
+        to_visit.append(i)
+    if len(to_visit) == 0:
+        return False
 
-for i0, b0 in enumerate(buttons):
-    for i1, b1 in enumerate(buttons):
-        val = b1(b0(0))
-        if not val in numbers:
-            numbers[val] = inp[i0]+inp[i1]
+    for i in to_visit:
+        visited.add(i)
+        for i0, b0 in enumerate(buttons):
+            val = b0(i)
 
-for i0, b0 in enumerate(buttons):
-    for i1, b1 in enumerate(buttons):
-        for i2, b2 in enumerate(buttons):
-            val = b2(b1(b0(0)))
+            # at most 4 digits
+            if val > 9999:
+                continue
+
             if not val in numbers:
-                numbers[val] = inp[i0]+inp[i1]+inp[i2]
+                numbers[val] = numbers[i] + inp[i0]
+    return True
+
+step()
+numbers[0] = "(no buttons pushed)"
+step()
+step()
 
 part1 = 0
 for i in sorted(numbers):
@@ -44,8 +54,11 @@ for i in sorted(numbers):
     part1 += i
 print(part1)
 
-# for b0 in buttons:
-#     for b1 in buttons:
-#         for b2 in buttons:
-            
-#             b2(b1(b0(0)))
+while step():
+    pass
+
+part2 = 0
+for i in sorted(numbers):
+    print(i, numbers[i])
+    part2 += i
+print(part2)
