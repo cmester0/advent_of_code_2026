@@ -1,0 +1,145 @@
+include ./lib/merge_sort.advc
+
+var zero num
+
+var key list
+var val list
+
+var i num
+var end_i num
+
+push 1000
+set end_i
+
+for i = 0 to end_i {
+  get i
+  get val
+  append
+  set val
+
+  push 0
+  get key
+  append
+  set key
+}
+
+goto handle_input
+
+label handle_input
+
+inN
+set i
+
+get i
+push -1
+eq
+if {
+  goto compute
+} else {}
+
+# Add 1 to the element
+index key[i]
+push 1
+add
+
+get i
+get key
+
+set_elem
+
+# Pop newline
+inC
+pop
+
+goto handle_input
+
+label compute
+
+# Sort
+get key
+set __R0__
+get val
+set __R1__
+call merge_sort
+get __R0__
+set key
+get __R1__
+set val
+
+goto print
+
+label print
+
+get key
+length
+push 1
+sub
+set i
+
+# Part 1
+index val[i-0]
+dup
+outN
+push 10
+outC
+
+index val[i-1]
+dup
+outN
+push 10
+outC
+
+index val[i-2]
+
+dup
+outN
+push 10
+outC
+
+mul
+mul
+outN
+
+push 10
+outC
+push 10
+outC
+
+# Part 2
+for i = 0 to end_i {
+  # Key/count is non-zero
+  index key[i]
+  not
+  not
+  if {
+    break 0
+  } else {}
+}
+
+index val[i+0]
+dup
+outN
+push 10
+outC
+
+index val[i+1]
+dup
+outN
+push 10
+outC
+
+index val[i+2]
+
+dup
+outN
+push 10
+outC
+
+mul
+mul
+outN
+
+push 10
+outC
+
+goto term
