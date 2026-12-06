@@ -142,6 +142,11 @@ def rotate(inp):
     # Rotation matrix
     # cos(a) -sin(a)
     # sin(x)  cos(a)
+    rotation_matrix = [
+        [math.cos(angle), - math.sin(angle)],
+        [math.sin(angle),   math.cos(angle)]
+    ]
+
     shift_x, shift_y = shift(inp)
     return (math.cos(angle) * shift_x - math.sin(angle) * shift_y,
             math.sin(angle) * shift_x + math.cos(angle) * shift_y)
@@ -158,26 +163,45 @@ def scale(inp):
     return (rot_x * k2, rot_y * k2)
 
 def mirror(inp):
-    # proj = (a.b / b.b) * b
-    # mirror = -2 * (a - proj) + a
-    #        = -a + 2 proj
-
     m_x, m_y = (tx_2 - tx_1, ty_2 - ty_1)
 
+    mirror_matrix = [
+        [m_x ** 2 - m_y ** 2, 2 * m_x * m_y],
+        [2 * m_x * m_y, m_y ** 2 - m_x ** 2]
+    ]
+    mirror_matrix_scalar = 1 / (m_x**2 + m_y**2)
+
     (work_x, work_y) = scale(inp)
+    r_x = mirror_matrix_scalar * (mirror_matrix[0][0] * work_x + mirror_matrix[0][1] * work_y)
+    r_y = mirror_matrix_scalar * (mirror_matrix[1][0] * work_x + mirror_matrix[1][1] * work_y)
 
-    p_x = (work_x * m_x + work_y * m_y) / (m_x ** 2 + m_y ** 2) * m_x
-    p_y = (work_x * m_x + work_y * m_y) / (m_x ** 2 + m_y ** 2) * m_y
-
-    r_x = -work_x + 2 * p_x
-    r_y = -work_y + 2 * p_y
-
-    # return (work_x, work_y)
     return (r_x, r_y)
 
 def compute(inp):
     r_x, r_y = inv_shift(mirror(inp))
     return round(r_x), round(r_y)
+
+def compute_matrix(inp):
+    # v1_x, v1_y = (tx_2 - tx_1, ty_2 - ty_1)
+    # v2_x, v2_y = shift((x2, y2))
+    # angle = math.acos(
+    #     ((tx_2 - tx_1) * v2_x + (ty_2 - ty_1) * v2_y) /
+    #     (math.sqrt((tx_2 - tx_1) ** 2 + (ty_2 - ty_1) ** 2) * math.sqrt(v2_x ** 2 + v2_y ** 2)))
+
+    # mul = [
+    #     [math.cos(angle) * ((tx_2 - tx_1) ** 2 - (ty_2 - ty_1) ** 2) + math.sin(angle) * (2 * (tx_2 - tx_1) * (ty_2 - ty_1)),
+    #      - math.sin(angle) * ((tx_2 - tx_1) ** 2 - (ty_2 - ty_1) ** 2) + math.cos(angle) * (2 * (tx_2 - tx_1) * (ty_2 - ty_1))],
+    #     [math.cos(angle) * (2 * (tx_2 - tx_1) * (ty_2 - ty_1)) + math.sin(angle) * ((ty_2 - ty_1) ** 2 - (tx_2 - tx_1) ** 2),
+    #      - math.sin(angle) * (2 * (tx_2 - tx_1) * (ty_2 - ty_1)) + math.cos(angle) * ((ty_2 - ty_1) ** 2 - (tx_2 - tx_1) ** 2)]
+    # ]
+    # matrix_scalar = 1 / ((tx_2 - tx_1)**2 + (ty_2 - ty_1)**2)
+    # x = matrix_scalar * ((inp[0]-x1) * mul[0][0] + (inp[1]-y1) * mul[0][1]) + tx_1
+    # y = matrix_scalar * ((inp[0]-x1) * mul[1][0] + (inp[1]-y1) * mul[1][1]) + ty_1
+
+    mul = [[-1, 0], [0, 1]]
+    x = ((inp[0]-x1) * mul[0][0] + (inp[1]-y1) * mul[0][1]) + tx_1
+    y = ((inp[0]-x1) * mul[1][0] + (inp[1]-y1) * mul[1][1]) + ty_1
+    return (x,y)
 
 print("1",compute((x1, y1)))
 print("2",compute((x2, y2)))
