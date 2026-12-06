@@ -62,3 +62,7 @@ for i in sorted(numbers):
     print(i, numbers[i])
     part2 += i
 print(part2)
+
+print("====")
+print(part1)
+print(part2)
