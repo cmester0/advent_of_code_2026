@@ -1,0 +1,1264 @@
+var A_eq list
+var b_eq list
+
+var lookup_keys list
+var lookup_vals list
+
+var end_of_line num
+
+var new_l list
+
+var v num
+var x num
+var y num
+
+var v0 num
+var v1 num
+var v2 num
+
+var i num
+var end_i num
+
+var j num
+var end_j num
+
+# Initialize lists
+push 0
+get lookup_keys
+append
+set lookup_keys
+
+push 0
+get lookup_vals
+append
+set lookup_vals
+
+push 0
+get A_eq
+append
+set A_eq
+
+push 0
+get b_eq
+append
+set b_eq
+
+push 0
+get new_l
+append
+set new_l
+
+clear_list lookup_keys
+clear_list lookup_vals
+clear_list A_eq
+clear_list b_eq
+clear_list new_l
+# // Initialize lists
+
+goto handle_input
+
+label a_eq_insert_x
+
+get __R0__
+
+get __R2__
+# 2v+0
+get __R1__
+push 2
+mul
+
+set_elem
+
+return
+
+label a_eq_insert_y
+
+get __R0__
+
+get __R2__
+# 2v+0
+get __R1__
+push 2
+mul
+push 1
+add
+
+set_elem
+
+return
+
+label a_eq_row
+
+# list:
+push -1
+set __R0__
+
+push 0
+get __R0__
+append
+set __R0__
+clear_list __R0__
+
+get lookup_keys
+length
+push 2
+mul
+set __R2__
+for __R1__ = 0 to __R2__ {
+  push 0
+  get __R0__
+  append
+  set __R0__
+}
+
+return
+
+label convert_string_to_number
+
+push 0
+set __R0__
+
+# while __R0__ != -1
+push -1
+set end_i
+for i = 0 to end_i {
+  inC
+
+  dup
+  set end_of_line
+
+  dup
+  push -1
+  eq
+  if {
+    pop
+    goto compute
+  } else {}
+
+  dup
+  push 10 # newline
+  eq
+  if {
+    pop
+    break 0
+  } else {}
+
+  dup
+  push 32 # space
+  eq
+  if {
+    pop
+    break 0
+  } else {}
+
+  # DEBUG
+  dup
+  outC
+  # DEBUG
+
+  get __R0__
+  push 26
+  mul
+  add
+  set __R0__
+}
+
+# DEBUG
+push 10
+outC
+get __R0__
+outN
+push 10
+outC
+# DEBUG
+
+# DEBUG
+# get __R0__
+# outN
+# push 10
+# outC
+# DEBUG
+
+# Lookup key
+get __R0__
+get lookup_keys
+push 0
+in_list
+set __R2__
+
+get __R2__
+push -1
+eq
+if {
+  get __R0__
+  get lookup_keys
+  append
+  set lookup_keys
+
+  get lookup_vals
+  length
+  set __R2__
+
+  get __R2__
+  get lookup_vals
+  append
+  set lookup_vals
+
+  # Add two new column to A matrix
+  get A_eq
+  length
+  set end_i
+  for i = 0 to end_i {
+    push 0
+    push 0
+    index A_eq[i]
+    append
+    append
+
+    get A_eq
+    get i
+    set_elem
+  }
+
+} else {}
+
+# DEBUG
+push 10
+outC
+# DEBUG
+
+index lookup_vals[__R2__]
+set __R1__
+
+index lookup_keys[__R2__]
+set __R0__
+
+return
+
+label handle_input
+
+# Convert string to number
+
+call convert_string_to_number
+get __R1__
+set v
+
+# " " - consumed by convert_string_to_number
+inC # "i"
+pop
+inC # "s"
+pop
+inC # " "
+pop
+
+inC
+dup
+
+push a
+eq
+if {
+  pop # "a"
+  inC # "t"
+  pop
+  inC # " "
+  pop
+
+  inN
+  set x
+
+  inC # ","
+  pop
+
+  inN
+  set y
+
+  ### X COORD
+
+  # list:
+  call a_eq_row
+  get __R0__
+  set new_l
+
+  #
+  # new_l[2v+0] = 1
+  #
+  push 1
+  set __R0__
+  get v
+  set __R1__
+  get new_l
+  set __R2__
+  call a_eq_insert_x
+
+  get new_l
+  get A_eq
+  append
+  set A_eq
+
+  get x
+
+  get b_eq
+  append
+  set b_eq
+
+  ### Y COORD
+
+  # list:
+  call a_eq_row
+  get __R0__
+  set new_l
+
+  #
+  # new_l[2v+1] = 1
+  #
+  push 1
+  set __R0__
+  get v
+  set __R1__
+  get new_l
+  set __R2__
+  call a_eq_insert_y
+
+  get new_l
+  get A_eq
+  append
+  set A_eq
+
+  get y
+
+  get b_eq
+  append
+  set b_eq
+
+  inC # "\n"
+  set end_of_line
+
+  goto handle_end
+
+} else {}
+
+dup
+push b
+eq
+if {
+  pop # "b"
+  inC # "e"
+  pop
+  inC # "t"
+  pop
+  inC # "w"
+  pop
+  inC # "e"
+  pop
+  inC # "e"
+  pop
+  inC # "n"
+  pop
+  inC # " "
+  pop
+
+  call convert_string_to_number
+  get __R1__
+  set v1
+
+  # " " - consumed by convert_string_to_number
+  inC # "a"
+  pop
+  inC # "n"
+  pop
+  inC # "d"
+  pop
+  inC # " "
+  pop
+
+  call convert_string_to_number
+  get __R1__
+  set v2
+
+  ### X COORD
+
+  # list:
+  call a_eq_row
+  get __R0__
+  set new_l
+
+  #
+  # new_l[2v+0] = 2
+  #
+  push 2
+  set __R0__
+  get v
+  set __R1__
+  get new_l
+  set __R2__
+  call a_eq_insert_x
+
+  #
+  # new_l[2v1+0] = -1
+  #
+  push -1
+  set __R0__
+  get v1
+  set __R1__
+  get new_l
+  set __R2__
+  call a_eq_insert_x
+
+  #
+  # new_l[2v2+0] = -1
+  #
+  push -1
+  set __R0__
+  get v2
+  set __R1__
+  get new_l
+  set __R2__
+  call a_eq_insert_x
+
+  get new_l
+  get A_eq
+  append
+  set A_eq
+
+  push 0
+
+  get b_eq
+  append
+  set b_eq
+
+  ### Y COORD
+
+  # list:
+  call a_eq_row
+  get __R0__
+  set new_l
+
+  #
+  # new_l[2v+1] = 2
+  #
+  push 2
+  set __R0__
+  get v
+  set __R1__
+  get new_l
+  set __R2__
+  call a_eq_insert_y
+
+  #
+  # new_l[2v1+1] = -1
+  #
+  push -1
+  set __R0__
+  get v1
+  set __R1__
+  get new_l
+  set __R2__
+  call a_eq_insert_y
+
+  #
+  # new_l[2v2+1] = -1
+  #
+  push -1
+  set __R0__
+  get v2
+  set __R1__
+  get new_l
+  set __R2__
+  call a_eq_insert_y
+
+  get new_l
+  get A_eq
+  append
+  set A_eq
+
+  push 0
+
+  get b_eq
+  append
+  set b_eq
+
+  goto handle_end
+
+} else {}
+
+# Coord, Coord
+dup
+push +
+eq
+push 2
+mul
+push 1
+sub
+inN
+mul
+set x
+
+inC # ","
+pop
+
+inC
+push +
+eq
+push 2
+mul
+push 1
+sub
+inN
+mul
+set y
+
+inC # " "
+pop
+inC # "f"
+pop
+inC # "r"
+pop
+inC # "o"
+pop
+inC # "m"
+pop
+inC # " "
+pop
+
+call convert_string_to_number
+get __R1__
+set v0
+
+### X COORD
+
+# list:
+call a_eq_row
+get __R0__
+set new_l
+
+#
+# new_l[2v+0] = 1
+#
+push 1
+set __R0__
+get v
+set __R1__
+get new_l
+set __R2__
+call a_eq_insert_x
+
+#
+# new_l[2v0+0] = -1
+#
+push -1
+set __R0__
+get v0
+set __R1__
+get new_l
+set __R2__
+call a_eq_insert_x
+
+get new_l
+get A_eq
+append
+set A_eq
+
+get x
+
+get b_eq
+append
+set b_eq
+
+### Y COORD
+
+# list:
+call a_eq_row
+get __R0__
+set new_l
+
+#
+# new_l[2v+1] = 1
+#
+push 1
+set __R0__
+get v
+set __R1__
+get new_l
+set __R2__
+call a_eq_insert_y
+
+#
+# new_l[2v0+1] = -1
+#
+push -1
+set __R0__
+get v0
+set __R1__
+get new_l
+set __R2__
+call a_eq_insert_y
+
+get new_l
+get A_eq
+append
+set A_eq
+
+get y
+
+get b_eq
+append
+set b_eq
+
+goto handle_end
+
+# Should never happen
+goto term # handle_input
+
+label handle_end
+
+get end_of_line
+push -1
+eq
+if {
+  goto compute
+} else {}
+
+goto handle_input
+
+#####################################################################################
+# Gauss elim
+#####################################################################################
+
+
+
+label gauss_elimination
+local_var m num
+local_var n num
+local_var A num
+local_var b num
+
+local_var prev_pivot num
+local_var rank num
+
+local_var col num
+local_var row num
+
+local_var swap num
+
+local_var found_swap num
+local_var pivot_cols num
+
+local_var pivot num
+local_var factor num
+
+local_var free_vars num
+
+local_var k num
+local_var gcd_val num
+
+local_var gauss_temp num
+
+get __R0__
+set A
+
+get __R1__
+set b
+
+get A
+length
+set m
+
+get A
+push 0
+get_elem
+length
+set n
+
+push 1
+set prev_pivot
+
+push -1
+set pivot_cols
+
+push -1
+set free_vars
+
+for col = 0 to n {
+  push 0
+  set found_swap
+
+  get rank
+  set row
+  for row to m {
+    index A[row][col]
+    push 0
+    eq
+    not
+    if {
+      get row
+      set swap
+
+      push 1
+      set found_swap
+      break 0
+    } else {}
+  }
+
+  get found_swap
+  not
+  if {
+    continue
+  } else {}
+
+  get swap
+  get rank
+  eq
+  not
+  if {
+    # swap rank and index
+    index A[rank]
+    index A[swap]
+    get A
+    get rank
+    set_elem
+
+    get A
+    get swap
+    set_elem
+
+    index b[rank]
+    index b[swap]
+    get b
+    get rank
+    set_elem
+
+    get b
+    get swap
+    set_elem
+  } else {}
+
+  get col
+  get pivot_cols
+  append
+  set pivot_cols
+
+  index A[rank][col]
+  set pivot
+
+  get rank
+  push 1
+  add
+  set j
+  for j to m {
+    index A[j][col]
+    set factor
+
+    # update b
+    get pivot
+    index b[j]
+    mul
+
+    get factor
+    index b[rank]
+    mul
+    sub
+
+    get prev_pivot
+    div
+
+    get b
+    get j
+    set_elem
+
+    # Update A
+    for k = 0 to n {
+      get pivot
+      index A[j][k]
+      mul
+
+      get factor
+      index A[rank][k]
+      mul
+      sub
+
+      get prev_pivot
+      div
+
+      index A[j]
+      get k
+      set_elem
+    }
+  }
+
+  get pivot
+  set prev_pivot
+
+  get rank
+  push 1
+  add
+  set rank
+
+  get rank
+  push m
+  eq
+  if {
+    break 0
+  } else {}
+}
+
+for k = 0 to n {
+    get k
+    get pivot_cols
+    push 0
+    in_list
+    push -1
+    eq
+    if {
+      get k
+      get free_vars
+      append
+      set free_vars
+    } else {}
+}
+
+# Backwards pass
+
+push 1
+set prev_pivot
+
+for i = 0 to rank {
+  get rank
+  push 1
+  sub
+  get i
+  sub
+  set row
+
+  index pivot_cols[row]
+  set col
+
+  index A[row][col]
+  set pivot
+
+  for j = 0 to row {
+    index A[j][col]
+    set factor
+
+    for k = 0 to n {
+      get pivot
+      index A[j][k]
+      mul
+
+      get factor
+      index A[row][k]
+      mul
+      sub
+
+      get prev_pivot
+      div
+
+      index A[j]
+      get k
+      set_elem
+    }
+
+    get pivot
+    index b[j]
+    mul
+
+    get factor
+    index b[row]
+    mul
+    sub
+
+    get prev_pivot
+    div
+
+    get b
+    get j
+    set_elem
+  }
+
+  get pivot
+  set prev_pivot
+}
+
+# Normalize
+get pivot_cols
+length
+set end_i
+for i = 0 to end_i {
+  index pivot_cols[i]
+  set col
+
+  index A[i][col]
+  index A[i][col]
+  set __R0__
+  call abs
+  get __R0__
+  div
+
+  index A[i]
+  set __R0__
+
+  index b[i]
+  set __R1__
+  call row_gcd
+
+  get __R0__
+  mul
+
+  set gcd_val
+
+  get col
+  set k
+  for k to n {
+    index A[i][k]
+    get gcd_val
+    div
+
+    index A[i]
+    get k
+    set_elem
+  }
+
+  index b[i]
+  get gcd_val
+  div
+  get b
+  get i
+  set_elem
+}
+
+# x0 solution
+for i = 0 to n {
+  push 0
+}
+push -1
+for i = 0 to n {
+  append
+}
+set __R0__
+
+get pivot_cols
+length
+set end_i
+for i = 0 to end_i {
+  index b[i]
+  get __R0__
+  index pivot_cols[i]
+  set_elem
+}
+
+# basis
+push -1
+set __R1__
+
+get free_vars
+length
+set end_j
+for j = 0 to end_j {
+  index free_vars[j]
+  set k
+
+  for i = 0 to n {
+    push 0
+  }
+  push -1
+  for i = 0 to n {
+    append
+  }
+  set gauss_temp
+
+  # set gauss_temp[k] = 1
+  push 1
+  get gauss_temp
+  get k
+  set_elem
+
+  get pivot_cols
+  length
+  set end_i
+  for i = 0 to end_i {
+    index pivot_cols[i]
+    set col
+
+    index A[i][k]
+    push -1
+    mul
+
+    get gauss_temp
+    get col
+    set_elem
+  }
+
+  get gauss_temp
+  get __R1__
+  append
+  set __R1__
+}
+
+# pivots
+for i = 0 to n {
+  push 1
+}
+push -1
+for i = 0 to n {
+  append
+}
+set __R2__
+
+get pivot_cols
+length
+set end_i
+for i = 0 to end_i {
+  index pivot_cols[i]
+  set col
+  index A[i][col]
+  get __R2__
+  get i
+  set_elem
+}
+
+return
+
+label abs
+push 0
+get __R0__
+greater
+if {
+  push -1
+  get __R0__
+  mul
+  set __R0__
+} else {}
+return
+
+label gcd
+local_var a num
+local_var b num
+
+local_var gcd_i num
+local_var gcd_i_end num
+
+get __R0__
+set a
+
+get __R1__
+set b
+
+get a
+set __R0__
+call abs
+get __R0__
+set a
+
+get b
+set __R0__
+call abs
+get __R0__
+set b
+
+# While b != 0
+for gcd_i = 1 to gcd_i_end {
+  get b
+  not
+  if {
+    break 0
+  } else {}
+
+  # a = b
+  get b
+
+  # b = a % b
+  get a
+  get b
+  mod
+
+  set b
+  # /b = a % b/
+
+  set a
+  # /a = b/
+}
+
+get a
+set __R0__
+return
+
+label row_gcd
+local_var r_gcd_i num
+local_var r_gcd_i_end num
+local_var r_gcd_row num
+
+get __R0__
+set r_gcd_row
+
+get __R1__
+
+get r_gcd_row
+length
+set r_gcd_i_end
+for r_gcd_i = 0 to r_gcd_i_end {
+  set __R0__
+  index r_gcd_row[r_gcd_i]
+  set __R1__
+  call gcd
+  get __R0__
+}
+set __R0__
+
+return
+
+#########################################################################################
+# Result
+#########################################################################################
+
+label compute
+
+# #
+# # DEBUG
+# #
+# push 10
+# outC
+# push 10
+# outC
+# get A_eq
+# length
+# set end_i
+# for i = 0 to end_i {
+#   index A_eq[i]
+#   length
+#   set end_j
+#   for j = 0 to end_j {
+#     index A_eq[i][j]
+#     push -1
+#     eq
+#     if {} else {
+#       push 32
+#       outC
+#     }
+#     push 32
+#     outC
+#     index A_eq[i][j]
+#     outN
+#   }
+#   push 10
+#   outC
+# }
+# #
+# # DEBUG
+# #
+
+get A_eq
+set __R0__
+
+get b_eq
+set __R1__
+
+call gauss_elimination
+
+# Number to lookup for shovel
+push S
+push 26
+mul
+push H
+add
+push 26
+mul
+push O
+add
+push 26
+mul
+push V
+add
+push 26
+mul
+push E
+add
+push 26
+mul
+push L
+add
+set x
+
+# Lookup key
+get x
+get lookup_keys
+push 0
+in_list
+set x
+index lookup_vals[x]
+set y
+
+get y
+push 2
+mul
+set __R1__
+
+get y
+push 2
+mul
+push 1
+add
+set __R2__
+
+index __R0__[__R1__]
+outN
+push ,
+outC
+index __R0__[__R2__]
+outN
+
+push 10
+outC
+
+
+# Number to lookup for X
+push X
+set x
+
+# Lookup key
+get x
+get lookup_keys
+push 0
+in_list
+set x
+index lookup_vals[x]
+set y
+
+get y
+push 2
+mul
+set __R1__
+
+get y
+push 2
+mul
+push 1
+add
+set __R2__
+
+index __R0__[__R1__]
+outN
+push ,
+outC
+index __R0__[__R2__]
+outN
+
+push 10
+outC
+
+push 10
+outC
+
+get __R0__
+length
+set end_i
+for i = 0 to end_i {
+  get i
+  outN
+  push :
+  outC
+  index __R0__[i]
+  outN
+  push 10
+  outC
+}
+
+goto term
