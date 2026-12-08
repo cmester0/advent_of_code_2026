@@ -678,7 +678,37 @@ set pivot_cols
 push -1
 set free_vars
 
+# DEBUG
+push f
+outC
+push o
+outC
+push r
+outC
+push w
+outC
+push a
+outC
+push r
+outC
+push d
+outC
+push 10
+outC
+# DEBUG
+
 for col = 0 to n {
+  # DEBUG
+  get col
+  outN
+  push /
+  outC
+  get n
+  outN
+  push 10
+  outC
+  # DEBUG
+
   push 0
   set found_swap
 
@@ -747,6 +777,46 @@ for col = 0 to n {
   for j to m {
     index A[j][col]
     set factor
+
+    get factor
+    push 0
+    eq
+    if {
+      get pivot
+      get prev_pivot
+      eq
+      if {
+        continue
+      } else {}
+
+      # update b
+      get pivot
+      index b[j]
+      mul
+
+      get prev_pivot
+      div
+
+      get b
+      get j
+      set_elem
+
+      # Update A
+      for k = 0 to n {
+        get pivot
+        index A[j][k]
+        mul
+
+        get prev_pivot
+        div
+
+        index A[j]
+        get k
+        set_elem
+      }
+
+      continue
+    } else {}
 
     # update b
     get pivot
