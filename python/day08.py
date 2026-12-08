@@ -1,13 +1,10 @@
 import sys
 import math
 
-from functools import lru_cache
-
 seed, start, length = [x[:-1].split(": ")[1] for x in sys.stdin]
 start = int(start)
 length = int(length)
 
-@lru_cache()
 def compute(seed, start, length):
     step = 1
     l=[]
@@ -19,50 +16,32 @@ def compute(seed, start, length):
 
 print("part1:", compute(seed, start, length))
 
-def intervals2(i):
-    return (i*(i-1)//2+8, i*(i+1)//2+8)
+def intervals(seed, i):
+    return i*(i-1)//2+len(seed)
 
-def intervals(i):
-    return i*(i-1)//2+8
+def inverse(seed, x):
+    # x=i*(i-1)//2+k
+    # (x-k)*2=i*(i-1)
+    # 0=i**2-i-(x-k)*2
 
-def inverse(x):
-    # (x-8)*2=i*i-i
-    # i = 1/2 * (1 + sqrt(8 * x - 63))
-    return math.floor((1 + math.sqrt(8 * x - 63)) / 2)
+    # a=1, b=-1, c=-(x-k)*2
+    # i = (-b + sqrt(1 - 4ac)) / 2a
+    # i = 1/2 * (1 + sqrt(8 * x - 8 k + 1))
+    return math.floor((1 + math.sqrt(1 + 8 * x - 8 * len(seed))) / 2)
+
 
 def compute2(seed, start, length):
     result = ""
     steps = {}
     for i in range(start, start+length):
         # compute(seed, i, 1)
-        k = inverse(i-1)
+        k = inverse(seed, i-1)
         if not k in steps:
             steps[k] = compute(seed, 1, k+k-1)
         seed2 = steps[k]
         # val = list(reversed(seed2[k-1:k+k-1]))[i-1-intervals(k)]
-        val = seed2[2*k+intervals(k)-i-1]
+        val = seed2[2*k+intervals(seed, k)-i-1]
         result += val
     return result
 
-@lru_cache()
-def compute3(seed, length):
-    result = ""
-    steps = {}
-    for i in range(1, 1+length):
-        if i <= len(seed):
-            result += seed[i-1]
-            continue
-
-        # compute(seed, i, 1)
-        k = inverse(i-1)
-        if not k in steps:
-            steps[k] = compute3(seed, k+k-1)
-        seed2 = steps[k]
-        # val = list(reversed(seed2[k-1:k+k-1]))[i-1-intervals(k)]
-        val = seed2[2*k+intervals(k)-i-1]
-        result += val
-    return result
-
-# print("part1:", compute2(seed, start, length))
-# print("part1:", compute3(seed, start-1+length)[start-1:])
 print("part2:", compute2(seed, start+100000000000000, length))
