@@ -301,6 +301,55 @@ def get_look():
 
 look = get_look()
 
+def assign(px,py,x1,y1,x2,y2):
+    up = (0,-1) in [(px-x1, py-y1), (x2-x1,y2-y1)]
+    left = (-1,0) in [(px-x1, py-y1), (x2-x1,y2-y1)]
+    down = (0,1) in [(px-x1, py-y1), (x2-x1,y2-y1)]
+    right = (1,0) in [(px-x1, py-y1), (x2-x1,y2-y1)]
+
+    if up and left:
+        m[y1][x1] = "J"
+    elif up and down:
+        m[y1][x1] = "|"
+    elif up and right:
+        m[y1][x1] = "L"
+    elif left and down:
+        m[y1][x1] = "7"
+    elif left and right:
+        m[y1][x1] = "-"
+    elif down and right:
+        m[y1][x1] = "F"
+
+def combine(x1,y1,x2,y2):
+    px,py = connections_end[(x1,y1)]
+    assign(px,py,x1,y1,x2,y2)
+
+    if (x2,y2) in connections:
+        px,py = connections_end[(x2,y2)]
+        assign(px,py,x2,y2,x1,y1)
+
+        # delete it
+        # look[connections[(x1,y1)][1]][connections[(x1,y1)][0]] = look[y1][x1]
+        look[connections[(x2,y2)][1]][connections[(x2,y2)][0]] = look[y1][x1]
+        look[y2][x2] = "#"
+
+        connections[connections[(x1,y1)]] = connections[(x2, y2)]
+        connections[connections[(x2,y2)]] = connections[(x1, y1)]
+
+        del connections[(x2,y2)]
+    else:
+        connections_end[(x2,y2)] = (x1,y1)
+
+        look[y2][x2] = look[y1][x1]
+
+        connections[connections[(x1,y1)]] = (x2, y2)
+        connections[(x2, y2)] = connections[(x1, y1)]
+
+        connections_end[(x1,y1)] = (x1,y1)
+
+    del connections[(x1,y1)]
+    look[y1][x1] = "#"
+
 def step4():
     change = False
     for y in range(height):
@@ -318,67 +367,16 @@ def step4():
                 if (top_blocked + left_blocked + down_blocked + right_blocked) >= 3:
                     change = True
 
-                    def assign(px,py,x1,y1,x2,y2):
-                        up = (0,-1) in [(px-x1, py-y1), (x2-x1,y2-y1)]
-                        left = (-1,0) in [(px-x1, py-y1), (x2-x1,y2-y1)]
-                        down = (0,1) in [(px-x1, py-y1), (x2-x1,y2-y1)]
-                        right = (1,0) in [(px-x1, py-y1), (x2-x1,y2-y1)]
-
-                        if up and left:
-                            m[y1][x1] = "J"
-                        elif up and down:
-                            m[y1][x1] = "|"
-                        elif up and right:
-                            m[y1][x1] = "L"
-                        elif left and down:
-                            m[y1][x1] = "7"
-                        elif left and right:
-                            m[y1][x1] = "-"
-                        elif down and right:
-                            m[y1][x1] = "F"
-
-                    def combine(x1,y1,x2,y2):
-                        # print("pre 1:", look[y1][x1], connections[(x1,y1)])
-                        # print("pre 2:", look[y2][x2]) # , connections[(x2,y2)])
-
-                        # print("post 1:", look[connections[(x1,y1)][1]][connections[(x1,y1)[0]]], connections[connections[(x1,y1)]])
-                        # print("post 2:", look[connections[(x2,y2)][1]][connections[(x2,y2)[0]]], connections[connections[(x2,y2)]])
-
-                        # print()
-
-                        px,py = connections_end[(x1,y1)]
-                        assign(px,py,x1,y1,x2,y2)
-
-                        if (x2,y2) in connections:
-                            px,py = connections_end[(x2,y2)]
-                            assign(px,py,x2,y2,x1,y1)
-
-                            # delete it
-                            # look[connections[(x1,y1)][1]][connections[(x1,y1)][0]] = look[y1][x1]
-                            look[connections[(x2,y2)][1]][connections[(x2,y2)][0]] = look[y1][x1]
-                            look[y2][x2] = "#"
-
-                            connections[connections[(x1,y1)]] = connections[(x2, y2)]
-                            connections[connections[(x2,y2)]] = connections[(x1, y1)]
-
-                            del connections[(x2,y2)]
-                        else:
-                            connections_end[(x2,y2)] = (x1,y1)
-
-                            look[y2][x2] = look[y1][x1]
-
-                            connections[connections[(x1,y1)]] = (x2, y2)
-                            connections[(x2, y2)] = connections[(x1, y1)]
-
-                        connections_end[(x1,y1)] = (x1,y1)
-
-                        del connections[(x1,y1)]
-                        look[y1][x1] = "#"
-
                     if top_blocked and left_blocked and right_blocked and down_blocked:
                         print("WII WUU")
                         if y < height and look[y][x] == look[y+1][x]:
                             combine(x,y,x,y+1)
+                        elif 0 <= y and look[y][x] == look[y-1][x]:
+                            combine(x,y,x,y-1)
+                        elif x < width and look[y][x] == look[y][x+1]:
+                            combine(x,y,x+1,y)
+                        elif 0 <= x and look[y][x] == look[y][x-1]:
+                            combine(x,y,x-1,y)
 
                         # return False
 
@@ -418,13 +416,76 @@ def step4():
 while step4():
     pass
 
+def step5():
+    change = False
+    for y in range(height):
+        for x in range(width):
+            if m[y][x] == ".":
+                    top = y - 1 >= 0 and m[y-1][x] in ["&", "."]
+                    left = x - 1 >= 0 and m[y][x-1] in ["&", "."]
+                    down = y + 1 < height and m[y+1][x] in ["&", "."]
+                    right = x + 1 < width and m[y][x+1] in ["&", "."]
+
+                    top_a = y - 1 >= 0 and m[y-1][x] in ["&"]
+                    left_a = x - 1 >= 0 and m[y][x-1] in ["&"]
+                    down_a = y + 1 < height and m[y+1][x] in ["&"]
+                    right_a = x + 1 < width and m[y][x+1] in ["&"]
+
+                    if top + left + down + right == 2:
+                        if top_a:
+                            combine(x,y-1,x,y)
+                        elif left_a:
+                            combine(x-1,y,x,y)
+                        elif down_a:
+                            combine(x,y+1,x,y)
+                        elif right_a:
+                            combine(x+1,y,x,y)
+                        else:
+                            continue
+
+                        m[y][x] = "&"
+                        change = True
+
+    return change
+
 for y in range(height):
     for x in range(width):
         if m[y][x] in "^<>v":
             m[y][x] = "."
 
-step()
+for x, y in connections:
+    if m[y][x] == ".":
+        m[y][x] = "&"
+    else:
+        print("WII WUU", x, y)
 
+while step5():
+    pass
+printM()
+while step4():
+    pass
+printM()
+while step5():
+    pass
+printM()
+while step4():
+    pass
+printM()
+
+def step6():
+    for y in range(height-2):
+        for x in range(width-1):
+            if look[y][x] in ["#", "."]:
+                continue
+
+            if look[y][x] == look[y+2][x] and look[y][x+1] == look[y+2][x+1]:
+                combine(x,y,x,y+1)
+                combine(x,y+1,x+1,y+1)
+                combine(x+1,y+1,x+1,y)
+
+step6()
+while step4():
+    pass
 
 for y in range(height):
     for x in range(width):
@@ -435,3 +496,5 @@ for y in range(height):
     print()
 
 printM()
+
+print(compute())
