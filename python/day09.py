@@ -169,7 +169,7 @@ def step2():
 
 while step2():
     pass
-printM()
+# printM()
 
 cc = [[-1 for _ in range(width)] for _ in range(height)]
 icons = "0123456789abcdefghijklmnopqrstuvxyz"
@@ -260,8 +260,8 @@ for y in range(height):
             visited.add((y, x))
             indx += 1
 
-printCC()
-print("MAX: ", indx)
+# printCC()
+# print("MAX: ", indx)
 
 edges = {}
 for x, y in connections:
@@ -273,28 +273,28 @@ for x, y in connections:
             continue
 
         visited.add((cx, cy))
-        print(cx,cy)
+        # print(cx,cy)
 
 def get_look():
     look = [["." for _ in range(width)] for _ in range(height)]
 
-    print("="*width)
+    # print("="*width)
     for y in range(height):
         for x in range(width):
             if m[y][x] == "#":
                 look[y][x] = "#"
-                print("#",end="")
+                # print("#",end="")
             elif (x,y) in connections:
                 look[y][x] = cc[y][x] # icons[cc[y][x] % len(icons)]
-                print(icons[cc[y][x] % len(icons)],end="")
+                # print(icons[cc[y][x] % len(icons)],end="")
                 # print("o",end="")
             elif cc[y][x] != -1:
                 look[y][x] = "#"
-                print("#",end="")
-            else:
-                print(" ",end="")
-        print()
-    print("="*width)
+    #             print("#",end="")
+    #         else:
+    #             print(" ",end="")
+    #     print()
+    # print("="*width)
 
     return look
 
@@ -368,7 +368,6 @@ def step4():
                     change = True
 
                     if top_blocked and left_blocked and right_blocked and down_blocked:
-                        print("WII WUU")
                         if y < height and look[y][x] == look[y+1][x]:
                             combine(x,y,x,y+1)
                         elif 0 <= y and look[y][x] == look[y-1][x]:
@@ -461,16 +460,16 @@ for x, y in connections:
 
 while step5():
     pass
-printM()
+# printM()
 while step4():
     pass
-printM()
+# printM()
 while step5():
     pass
-printM()
+# printM()
 while step4():
     pass
-printM()
+# printM()
 
 def step6():
     for y in range(height-2):
@@ -483,17 +482,17 @@ def step6():
                 combine(x,y+1,x+1,y+1)
                 combine(x+1,y+1,x+1,y)
 
-step6()
+step6() # WHY?
 while step4():
     pass
 
-for y in range(height):
-    for x in range(width):
-        if look[y][x] in ["#", ".", "?"]:
-            print(look[y][x], end="")
-        else:
-            print(icons[look[y][x] % len(icons)], end="")
-    print()
+# for y in range(height):
+#     for x in range(width):
+#         if look[y][x] in ["#", ".", "?"]:
+#             print(look[y][x], end="")
+#         else:
+#             print(icons[look[y][x] % len(icons)], end="")
+#     print()
 
 printM()
 
