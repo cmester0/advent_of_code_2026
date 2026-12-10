@@ -1,4 +1,5 @@
 import sys
+import heapq
 
 maps = [list(map(list,l.split("\n"))) for l in "\n".join([x[:-1] for x in sys.stdin]).split("\n\n")]
 
@@ -47,17 +48,18 @@ for i in range(len(starts)):
 
         goals[i][j] = (goals[i][j][0] % (len(submaps[i][j][0])-1), goals[i][j][1])
 
+from functools import lru_cache
 
 part1 = 1
 part2 = 1
 for mi, m in enumerate(maps):
-    part1_contribution = 0
-    for sm, start in zip(submaps[mi], starts[mi]):
+
+    @lru_cache(maxsize=None)
+    def bfs_map(smi, start):
+        sm = submaps[mi][smi]
         stk = [(start, [])]
         indx = 0
         visited = set()
-
-        printMap(sm)
 
         while indx < len(stk):
             (x, y), instr = stk[indx]
@@ -87,31 +89,56 @@ for mi, m in enumerate(maps):
 
         else:
             print("FAILED")
-            continue
+            return None
 
+        return instr
+
+    part1_contribution = 0
+    for smi, (sm, start) in enumerate(zip(submaps[mi], starts[mi])):
+        printMap(sm)
+        instr = bfs_map(smi, start)
         print(len(instr), "".join(instr))
         part1_contribution += len(instr)
+
     print(part1_contribution)
     part1 *= part1_contribution
 
-    stk = [(starts[mi], [])]
+
+    @lru_cache()
+    def compute_step(length, starts):
+        distances = [len(bfs_map(smi, start)) for smi, (sm, start) in enumerate(zip(submaps[mi], starts))]
+        return length+max(distances), sum(distances)
+
+    stk = [(compute_step(0, tuple(starts[mi])), starts[mi], [])]
+
+    min_step = 9999999999
+
     indx = 0
-    visited = set()
-    while indx < len(stk):
-        positions, instr = stk[indx]
+    visited = {}
+    while len(stk) > 0:
+        heap_val, positions, instr = heapq.heappop(stk)
+        # print(heap_val + len(instr), "Remaining steps")
+
+        if tuple(positions) in visited and len(instr) >= visited[tuple(positions)]:
+            continue
+        visited[tuple(positions)] = len(instr)
+
+        if heap_val[0] >= min_step:
+            # print("heap:", heap_val, min_step, "".join(instr))
+            continue
+
+        # positions, instr = stk[indx]
         indx += 1
 
         if indx % 10000 == 0:
-            print(len(instr))
-
-        if tuple(positions) in visited:
-            continue
-        visited.add(tuple(positions))
+            print(heap_val, len(instr), len(stk), indx)
 
         # done
         if tuple(positions) == tuple(goals[mi]):
             res = instr
-            break
+            min_step = len(instr)
+            print("DONEEE:", heap_val, min_step, "".join(instr))
+            continue
 
         def apply_step(dx, dy):
             new_position = []
@@ -122,31 +149,29 @@ for mi, m in enumerate(maps):
                     new_position.append((x+dx,y+dy))
             return new_position
 
-        def valid_step(dx, dy):
+        def valid_step(dx, dy, I):
             new_pos = apply_step(dx,dy)
-            return not tuple(new_pos) in visited
+            if not (tuple(new_pos) in visited and len(instr+I) >= visited[tuple(new_pos)]):
+                heapq.heappush(stk, (compute_step(len(instr+I), tuple(new_pos)), new_pos, instr+I))
 
-        if valid_step(0,-1):
-            stk.append((apply_step(0,-1), instr+["U"]))
-        if valid_step(-1,0):
-            stk.append((apply_step(-1,0), instr+["L"]))
-        if valid_step(0,+1):
-            stk.append((apply_step(0,+1), instr+["D"]))
-        if valid_step(+1,0):
-            stk.append((apply_step(+1,0), instr+["R"]))
+        valid_step(0,-1, ["U"])
+        valid_step(-1,0, ["L"])
+        valid_step(0,+1, ["D"])
+        valid_step(+1,0, ["R"])
 
-    else:
-        print("FAILED")
-        continue
+    # else:
+    #     print("FAILED")
+    #     continue
 
+    print(min_step)
     print("===")
-    print(len(instr))
-    part2 *= len(instr)
+    print(min_step)
+    part2 *= min_step
     print()
     print()
     print()
 
-    # for sm, start in zip(submaps[mi], starts[mi]):
+    # # for sm, start in zip(submaps[mi], starts[mi]):
 
 
 print(part1)
