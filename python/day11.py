@@ -1,17 +1,19 @@
 import sys
+import bisect
+
 inp = [x[:-1][len("acc = "):] for x in sys.stdin]
 acc = 2026
 
 compute = []
 
 for x in inp:
-    clambda = lambda _: True
+    clambda = ("=", 0)
     if "if" in x:
         x,c = x.split(" if ")
         if ">" in c:
-            clambda = (lambda limit: lambda acc: acc > limit)(int(c[len("acc > "):]))
+            clambda = (">", int(c[len("acc > "):])) # (lambda limit: lambda acc: acc > limit)(int(c[len("acc > "):]))
         else:
-            clambda = (lambda limit: lambda acc: acc < limit)(int(c[len("acc < "):]))
+            clambda = ("<", int(c[len("acc < "):])) # (lambda limit: lambda acc: acc < limit)(int(c[len("acc < "):]))
 
     if x[0] == "a":
         compute.append(("+", int(x[len("acc + "):]), clambda))
@@ -21,7 +23,8 @@ for x in inp:
 
 def computeID(v):
     acc = v
-    for (s, x, c) in compute:
+    for (s, x, (ct, cv)) in compute:
+        c = lambda acc: (True if ct == "=" else (acc > cv if ct == ">" else acc < cv))
         if c(acc):
             if s == "+":
                 acc += x
@@ -35,46 +38,63 @@ print(part1)
 # part2 inverse fucnction
 
 solutions = [(2026, 2026+1)]
-for i, (s, x, c) in enumerate(reversed(compute)):
-    print(i, "/", len(compute), ":", sum(ve-vs for vs, ve in solutions))
+for i, (s, x, (ct, cv)) in enumerate(reversed(compute)):
+    c = lambda acc: (True if ct == "=" else (acc > cv if ct == ">" else acc < cv))
+
+    print(i, "/", len(compute), ":", sum(ve-vs for vs, ve in solutions), len(solutions))
     next_sol = []
+
     def add_to_next(vvs, vve):
         global next_sol
-        next_sol.append((vvs, vve))
-        next_sol = sorted(next_sol)
 
-        indx = 0
+        vi = 0
+
+        # if len(next_sol) > 0 and next_sol[-1][0] <= vvs and next_sol[-1][1] < vve:
+        #     vi = len(next_sol)
+        # else:
+        #     for vi, (vs, ve) in enumerate(next_sol):
+        #         if vs >= vvs and ve > vve:
+        #             break
+
+        vi = bisect.bisect_left(next_sol, (vvs, vve))
+
+        next_sol.insert(vi, (vvs, vve))
+        # next_sol = next_sol[:vi] + [(vvs, vve)] + next_sol[vi:]
+        assert(next_sol == sorted(next_sol))
+
+        indx = vi
+        # print(indx)
         while indx+1 < len(next_sol):
             vs1, ve1 = next_sol[indx]
             vs2, ve2 = next_sol[indx+1]
 
-            if vs1 <= vs2 <= ve1:
-                next_sol[indx+1] = (vs1, ve2)
+            if vs1 <= vs2 <= ve1 or vs2 <= vs1 <= ve2:
+                next_sol[indx+1] = (min(vs1, vs2), max(ve1, ve2))
                 del next_sol[indx]
                 continue
+
+            if indx > vi+2:
+                break
 
             indx += 1
 
     print()
     for vs, ve in solutions:
-        print(vs, ve)
+        # print(vs, ve)
 
-        if not c(vs) and not c(ve-1):
-            add_to_next(vs, ve)
-        else:
-            ds, de = 0, 0
-            # TODO: Binary search..
-            while vs+ds < ve and c(vs+ds):
-                ds += 1
-            while ve-de > ds+de and c(ve-de-1):
-                de += 1
+        # if not c(vs) and not c(ve-1):
+        #     add_to_next(vs, ve)
+        # el
+        if ct != "=":
+            vso = vs
+            veo = ve
 
-            if vs+ds < ve-de:
-                add_to_next(vs+ds, ve-de)
-
-            # for v in range(vs,ve):
-            #     if not c(v):
-            #         add_to_next(v, v+1)
+            if ct == ">":
+                veo = min(cv+1, veo)
+            elif ct == "<":
+                vso = max(cv, vso)
+            if vso < veo:
+                add_to_next(vso, veo)
 
         if s == "+":
             vs -= x
@@ -85,48 +105,23 @@ for i, (s, x, c) in enumerate(reversed(compute)):
 
             vs, ve = min(vs, ve), max(vs, ve)+1
 
-        if c(vs) and c(ve-1):
-            add_to_next(vs, ve)
-        else:
-            ds, de = 0, 0
-            # TODO: Binary search.. or directly calculate
-            while vs+ds < ve and not c(vs+ds):
-                ds += 1
-            while ve-de > ds+de and not c(ve-de-1):
-                de += 1
-
-            if vs+ds < ve-de:
-                add_to_next(vs+ds, ve-de)
-
+        # if c(vs) and c(ve-1):
+        #     add_to_next(vs, ve)
         # else:
-        #     for v in range(vs,ve):
-        #         if c(v):
-        #             add_to_next(v, v+1)
+        if True:
+            vso = vs
+            veo = ve
 
-        # print(vs, ve)
-        # for v in range(vs,ve):
-        #     if not c(v):
-        #         add_to_next(v, v+1)
-        #     if s == "+":
-        #         v -= x
-        #     else:
-        #         v = x - v
+            if ct == ">":
+                vso = max(cv+1, vso)
+            elif ct == "<":
+                veo = min(cv, veo)
+            if vso < veo:
+                add_to_next(vso, veo)
 
-        #     if c(v):
-        #         add_to_next(v, v+1)
     solutions = next_sol
 
 print(solutions)
 print(sum(ve-vs for vs, ve in solutions))
 
-# vals = {}
-# for x in range(1000000):
-#     i = computeID(x)
-#     if not i in vals:
-#         vals[i] = []
-#     vals[i].append(x)
-
-# for x in vals:
-#     print(x, vals[x])
-
-# print(vals[2026])
+# 175503000579814
