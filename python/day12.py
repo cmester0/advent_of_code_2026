@@ -68,15 +68,15 @@ solutions = {
 def sol_0():
     solutions = {}
     for mi in m:
-        print(mi)
-        printM(m[mi][1])
+        # print(mi)
+        # printM(m[mi][1])
 
         up = (w // 2, 0)
         down = (w // 2, h-1)
         left = (0, h // 2)
         right = (w-1, h // 2)
 
-        print(up,down,left,right)
+        # print(up,down,left,right)
 
         solution = {
             d: {
@@ -167,9 +167,9 @@ def sol_n(sol,depth):
 
         flip_direction = {"l":"r","r":"l","u":"d","d":"u"}
 
-        print(mi)
-        printM(m[mi][0])
-        print()
+        # print(mi)
+        # printM(m[mi][0])
+        # print()
 
         def bfs(start, direction, end, end_dir):
             dir_to_ds = {"u":(0,1),"d":(0,-1),"l":(1,0),"r":(-1,0)}
@@ -195,9 +195,9 @@ def sol_n(sol,depth):
                 steps += 1
 
                 if (x,y) == end:
-                    print(x,y)
+                    # print(x,y)
                     nmi = m[mi][0][y][x]
-                    print(nmi, direction, end_dir)
+                    # print(nmi, direction, end_dir)
 
                     if (not nmi in sol or
                         not direction in sol[nmi] or
@@ -206,11 +206,11 @@ def sol_n(sol,depth):
 
                     nsteps = steps+sol[nmi][direction][end_dir]-1
 
-                    print(nsteps)
+                    # print(nsteps)
 
                     options.append(nsteps)
                     # exit()
-                    # continue
+                    continue
 
                 # Border..
                 if not (0 <= x < w and
@@ -240,7 +240,7 @@ def sol_n(sol,depth):
                     add(d)
 
             # No solution
-            print(options)
+            # print(options)
             return 0 if len(options) == 0 else min(options)
 
         def add_to_sol(f,t,d):
@@ -260,81 +260,102 @@ def sol_n(sol,depth):
         add_to_sol("u","r",bfs(up, "u", right, "r"))
 
         add_to_sol("l","d",bfs(left, "l", down, "d"))
-        print("l","r")
+        # print("l","r")
         add_to_sol("l","r",bfs(left, "l", right, "r"))
-        print("/l","r/")
+        # print("/l","r/")
 
         add_to_sol("d","r",bfs(down, "d", right, "r"))
-        print()
+        # print()
 
     return solutions
+
+def validate(depth):
+    def indexMbfs(depth,mi,f,t):
+
+        flip_direction = {"l":"r","r":"l","u":"d","d":"u"}
+        def bfs(start, direction, end):
+            dir_to_ds = {"u":(0,1),"d":(0,-1),"l":(1,0),"r":(-1,0)}
+
+            ds = dir_to_ds[direction]
+            stk = [(start, direction, 0)]
+            indx = 0
+            visisted = set()
+            while indx < len(stk):
+                (x,y),direction,steps = stk[indx]
+                indx += 1
+
+                # print(x,y)
+
+                if (x,y) == end:
+                    return steps
+
+                ds = dir_to_ds[direction]
+                x,y = (x+ds[0], y+ds[1])
+                steps += 1
+
+                # Border..
+                if not (0 <= x < w**depth and
+                        0 <= y < h**depth):
+                    continue
+
+                # print(x,y,m[mi][1][y][x])
+                # print(x,y,indexM(y,x,depth))
+                if indexM(y,x,depth,mi) != ".":
+                    continue
+
+                if ((x,y), direction) in visisted:
+                    continue
+                visisted.add(((x,y),direction))
+
+                def add(next_direction):
+                    stk.append((
+                        (x,y),
+                        flip_direction[next_direction],
+                        steps
+                    ))
+
+                for d in {"u":"ldr","l":"udr","r":"uld","d":"ulr"}[direction]:
+                    add(d)
+
+            # No solution
+            return 0
+
+        # Left-to-right
+        left = (0,h**depth//2)
+        right = (w**depth-1,h**depth//2)
+        up = (w**depth//2,0)
+        down = (w**depth//2,h**depth)
+
+        return bfs(left, "l", right)
+
+    def sol_depth(depth):
+        sn = sol_0()
+        for dep in reversed(range(1,depth)):
+            sn = sol_n(sn, dep)
+        return sn
+
+    sds0 = [sol_depth(i)["T"]["l"]["r"] for i in range(1,depth)]
+    sds1 = [indexMbfs(i,"T","l","r") for i in range(1,depth)]
+
+    print("="*100)
+
+    for i in range(depth-1):
+        print(sds0[i], sds1[i])
+    print()
+
+    for i in range(1,depth-1):
+        print(sds0[i], sds1[i])
+        assert(sds0[i] == sds1[i])
+
+# validate(depth=7)
 
 s0 = sol_0()
 print(s0["T"]["l"]["r"])
 sn = sol_n(s0, depth=1)
 print(sn["T"]["l"]["r"])
-for i in range(10):
+for i in range(8):
     sn = sol_n(sn, depth=2+i)
     print(2+i, sn["T"]["l"]["r"])
-    print(2+i, 19472200)
-
-def indexMbfs(depth,mi,f,t):
-
-    flip_direction = {"l":"r","r":"l","u":"d","d":"u"}
-    def bfs(start, direction, end):
-        dir_to_ds = {"u":(0,1),"d":(0,-1),"l":(1,0),"r":(-1,0)}
-
-        ds = dir_to_ds[direction]
-        stk = [(start, direction, 0)]
-        indx = 0
-        visisted = set()
-        while indx < len(stk):
-            (x,y),direction,steps = stk[indx]
-            indx += 1
-
-            # print(x,y)
-
-            if (x,y) == end:
-                return steps
-
-            ds = dir_to_ds[direction]
-            x,y = (x+ds[0], y+ds[1])
-            steps += 1
-
-            # Border..
-            if not (0 <= x < w**depth and
-                    0 <= y < h**depth):
-                continue
-
-            # print(x,y,m[mi][1][y][x])
-            # print(x,y,indexM(y,x,depth))
-            if indexM(y,x,depth,mi) != ".":
-                continue
-
-            if ((x,y), direction) in visisted:
-                continue
-            visisted.add(((x,y),direction))
-
-            def add(next_direction):
-                stk.append((
-                    (x,y),
-                    flip_direction[next_direction],
-                    steps
-                ))
-
-            for d in {"u":"ldr","l":"udr","r":"uld","d":"ulr"}[direction]:
-                add(d)
-
-        # No solution
-        return 0
-
-    # Left-to-right
-    left = (0,h**depth//2)
-    right = (w**depth-1,h**depth//2)
-    up = (w**depth//2,0)
-    down = (w**depth//2,h**depth)
-
-    return bfs(left, "l", right)
 
 def sol_depth(depth):
     sn = sol_0()
@@ -342,19 +363,8 @@ def sol_depth(depth):
         sn = sol_n(sn, dep)
     return sn
 
-sds0 = [sol_depth(i)["T"]["l"]["r"] for i in range(1,7)]
-sds1 = [indexMbfs(i,"T","l","r") for i in range(1,7)]
-
-print("="*100)
-
-for i in range(6):
-    print(sds0[i], sds1[i])
 print()
-
-for i in range(1,6):
-    print(sds0[i], sds1[i])
-    assert(sds0[i] == sds1[i])
-
+print("part 1:",sol_depth(10)["T"]["l"]["r"])
 
 # def bfs(mi,f,t,r,depth,f_typ):
 #     indx = 0
